@@ -1151,8 +1151,14 @@
         "We'll send them what they need to add the DNS records for this domain."
       ],
       "zh-TW": "新增",
-      "id": "Tambah",
-      "ms": "Tambah"
+      "id": [
+        "Tambah",
+        "menambah"
+      ],
+      "ms": [
+        "Tambah",
+        "menambah"
+      ]
     },
     "Remove": {
       "ja": "削除",
@@ -1222,7 +1228,10 @@
       "zh-CN": "更新",
       "zh-TW": "更新",
       "id": "Perbarui",
-      "ms": "Kemas kini"
+      "ms": [
+        "Kemas kini",
+        "mengemas kini"
+      ]
     },
     "Import": {
       "ja": "インポート",

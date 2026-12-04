@@ -11,6 +11,38 @@
   // prompt box, message body editors). Never translate it, and never
   // report it to the ledger.
   const SKIP_PARENT_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA"]);
+
+  // Surfaces the extension deliberately leaves in English: no translation,
+  // no ledger reporting.
+  //   - OneSignal AI: the side panel, the full-page chat, the history
+  //     dropdown (portaled outside the panel), the top-bar AI button, and
+  //     the composer + starter prompts + disclaimer footer on Home. The
+  //     Home greeting and Recommendations card are NOT in here — they're
+  //     ordinary page copy and stay translated.
+  //   - Promo cards (PromoBanner) and the Home MCP callout strip:
+  //     short-lived marketing copy that OneSignal rewrites and A/B tests
+  //     constantly, so translating it is a treadmill.
+  // Styled-component class prefixes (and one data-testid) set by the
+  // dashboard's app code, so closest() is stable across builds.
+  const EXCLUDED_SURFACE_SELECTOR = [
+    "[data-testid='chat-agent-panel']",
+    "[class*='ChatPage__']",
+    "[class*='ChatConversation__']",
+    "[class*='ChatHistoryDropdown__']",
+    "[class*='ChatTriggerButton__']",
+    "[class*='ChatDisclaimerFooter__']",
+    "[class*='HomePage__ComposerShell']",
+    "[class*='HomePage__ComposerActionsColumn']",
+    "[class*='McpConnectorCallout__']",
+    "[class*='PromoBanner__']",
+  ].join(",");
+  // The AI button's hover tooltips render in a portal with no AI-specific
+  // ancestor, so they're matched by exact text instead.
+  const EXCLUDED_STRINGS = new Set(["Open OneSignal AI", "Close OneSignal AI"]);
+  function isInExcludedSurface(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest(EXCLUDED_SURFACE_SELECTOR);
+  }
   const TRANSLATABLE_ATTRS = [
     "placeholder",
     "title",
@@ -112,7 +144,21 @@
   // Verbose timestamp with ordinal day + AM/PM: 'December 18th 2025, 1:14 pm',
   // 'June 1st 2026, 10:30 AM'. Appears on activity / audit-log timestamp
   // cells in some surfaces.
-  const MISSED_VERBOSE_TIMESTAMP_RE = /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(st|nd|rd|th)\s+\d{4},?\s+\d{1,2}:\d{2}\s*(am|pm|AM|PM)$/;
+  // Also the 24-hour / with-seconds variants: 'November 24th 2026, 14:50:29',
+  // 'December 3rd 2026 5:05:01 pm'.
+  const MISSED_VERBOSE_TIMESTAMP_RE = /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(st|nd|rd|th)\s+\d{4},?\s+\d{1,2}:\d{2}(:\d{2})?\s*(am|pm|AM|PM)?$/;
+  // JavaScript Date.toString() leaking into the UI:
+  // 'Mon Nov 30 2026 17:20:11 GMT+0800'.
+  const MISSED_JS_DATE_RE = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s\d{1,2}\s\d{4}\s\d{2}:\d{2}:\d{2}\sGMT[+-]\d{4}/;
+  // File sizes from the CSV importer and uploaders: '2.63 MB /', '96.9 KB',
+  // '0.00B /'.
+  const MISSED_FILE_SIZE_RE = /^[\d.,]+\s?(B|KB|MB|GB)(\s\/)?$/;
+  // Compact durations in tables: '36s', '1h 49s', '2m 5s'.
+  const MISSED_DURATION_RE = /^(\d+h\s)?(\d+m\s)?\d+s$/;
+  // Country picker rows: 'Japan (JP)', 'Dominican Republic (DO)'.
+  const MISSED_COUNTRY_OPTION_RE = /^[A-Z][A-Za-z .'-]{1,40} \([A-Z]{2}\)$/;
+  // A/B split labels ('A: 50%') and JS values rendered by mistake.
+  const MISSED_VALUE_NOISE_RE = /^([A-Z]: \d{1,3}%|undefined|null|NaN|\[object Object\]|chartMetric|Button-\d+)$/;
   // Bare timezone offsets and 'Local (GMT-N):' labels emitted by chart
   // tooltips. Not translatable — pure metadata for date axis context.
   const MISSED_GMT_OFFSET_RE = /^(Local\s\()?GMT[+-]\d{1,2}(\):?$|$)/;
@@ -150,8 +196,9 @@
   // counters are translated by patterns, so anything left ending in
   // '(N.M[.K])' is a UGC device label.
   const MISSED_DEVICE_VERSION_RE = /\s\(\d+(\.\d+)+\)$/;
-  // External ID label with appended user-set value: 'External ID: api-jon'.
-  const MISSED_EXTERNAL_ID_RE = /^External ID:\s/;
+  // External ID / OneSignal ID label with appended value:
+  // 'External ID: api-jon', 'OneSignal ID: d4938515-…'.
+  const MISSED_EXTERNAL_ID_RE = /^(External ID|OneSignal ID):\s/;
   // Embedded 3rd-party widget chrome we never own and shouldn't track.
   // Includes Intercom (the support chat we use), Hotjar's _hjSafeContext
   // probe, and Claude in Chrome — a browser-extension overlay that
@@ -244,6 +291,7 @@
     if (SKIP_PARENT_TAGS.has(parent.tagName)) return true;
     if (parent.isContentEditable) return true;
     if (isInsideSkippedSvgZone(parent)) return true;
+    if (isInExcludedSurface(parent)) return true;
     return false;
   }
 
@@ -290,14 +338,28 @@
     return /^[A-Z]/.test(s) && /[a-z]/.test(s);
   }
 
+  // Exact match, then the case-insensitive fallback.
+  function lookupKey(key) {
+    let translated = lookup.get(key);
+    if (translated === undefined && isCaseFoldable(key)) {
+      translated = lookupCaseFolded.get(key.toLowerCase());
+    }
+    return translated;
+  }
+
   function translateString(raw, context) {
     if (typeof raw !== "string" || !raw) return null;
     const trimmed = raw.trim();
     if (!trimmed) return null;
     const key = normalizeKey(trimmed);
-    let translated = lookup.get(key);
-    if (translated === undefined && isCaseFoldable(key)) {
-      translated = lookupCaseFolded.get(key.toLowerCase());
+    if (EXCLUDED_STRINGS.has(key)) return null;
+    let translated = lookupKey(key);
+    // Trailing-colon fallback: 'Impressions:' reuses the 'Impressions'
+    // entry. The dashboard adds and drops label colons freely, and each
+    // variant used to need its own dictionary key.
+    if (translated === undefined && key.length > 1 && key.endsWith(":")) {
+      const base = lookupKey(key.slice(0, -1).trimEnd());
+      if (base !== undefined) translated = base + (/^zh/.test(activeLang) ? "：" : ":");
     }
     if (translated === undefined) translated = applyPattern(key);
     if (translated === undefined || translated === null) {
@@ -341,6 +403,11 @@
     if (MISSED_FULL_DATE_RE.test(s)) return false;
     if (MISSED_DAY_MONTH_DATE_RE.test(s)) return false;
     if (MISSED_VERBOSE_TIMESTAMP_RE.test(s)) return false;
+    if (MISSED_JS_DATE_RE.test(s)) return false;
+    if (MISSED_FILE_SIZE_RE.test(s)) return false;
+    if (MISSED_DURATION_RE.test(s)) return false;
+    if (MISSED_COUNTRY_OPTION_RE.test(s)) return false;
+    if (MISSED_VALUE_NOISE_RE.test(s)) return false;
     if (MISSED_GMT_OFFSET_RE.test(s)) return false;
     if (MISSED_LIQUID_RE.test(s)) return false;
     if (MISSED_DEVICE_VERSION_RE.test(s)) return false;
@@ -361,6 +428,15 @@
     // /apps is the org/app selector — strings there are UGC app names.
     const p = window.location.pathname;
     return p === "/apps" || p === "/apps/";
+  }
+
+  // Chrome's built-in Google Translate marks <html> with translated-ltr /
+  // translated-rtl and rewrites text in <font> wrappers. Everything the
+  // ledger would see is then Google's output (and its own rating popup),
+  // not dashboard English, so skip ledger reporting while it's active.
+  function pageMachineTranslated() {
+    const cl = document.documentElement && document.documentElement.classList;
+    return !!cl && (cl.contains("translated-ltr") || cl.contains("translated-rtl"));
   }
 
   function onSuperUserPage() {
@@ -462,6 +538,14 @@
     "[class*='BreadcrumbItem__']",
     "[class*='CleanSidebar__AppSwitcher']",
     "[class*='AppAccountDropdown']",
+    // Device previews in the message composer render the customer's own
+    // push copy, re-logged on every keystroke ('Hello w', 'Hello wo'…),
+    // and the review table echoes the same values.
+    "[class*='NotificationPresentation__']",
+    "[class*='DetailTable__Value']",
+    // Template picker cards: their aria-labels are 'Select <template
+    // name>' / 'Preview <template name>'.
+    "[class*='ImageCard__']",
   ].join(",");
   function isInUgcChrome(el) {
     if (!el || !el.closest) return false;
@@ -683,6 +767,7 @@
   function trackMissed(s, context) {
     if (onAppSelectorPage()) return;
     if (onSuperUserPage()) return;
+    if (pageMachineTranslated()) return;
     if (!couldBeUI(s)) return;
     // Both translation paths feed through trackMissed:
     //   - text nodes (translateTextNode) pass { textNode }
@@ -895,6 +980,7 @@
     // Skip SVG-attribute translation outside the highcharts-legend zone.
     // Per-data-point aria-labels are accessibility metadata, not real UI.
     if (isInsideSkippedSvgZone(el)) return;
+    if (isInExcludedSurface(el)) return;
     for (const attr of TRANSLATABLE_ATTRS) {
       if (!el.hasAttribute(attr)) continue;
       // Pass the attribute-bearing element as context so trackMissed's
@@ -940,6 +1026,7 @@
     // looking for the legend group; the TreeWalker's shouldSkip filter
     // will reject the non-legend text nodes leaf-by-leaf.
     if (root.nodeType === Node.ELEMENT_NODE && isInsideSkippedSvgZone(root)) return;
+    if (root.nodeType === Node.ELEMENT_NODE && isInExcludedSurface(root)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (shouldSkip(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });

@@ -7,6 +7,35 @@ project follows [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-12-04
+
+### Added
+
+- **178 new dashboard strings and 30 new patterns, in all 10 languages**,
+  from the early-December ledger:
+  - The CSV user importer: upload, column mapping, template downloads,
+    import history and errors.
+  - Push and in-app composers: action buttons, review and schedule
+    steps, success messages, language detection notes, block editing,
+    and the email/push promo card on Messages.
+  - Segments, user profiles and subscriptions, Live Activity details,
+    data tag empty states, audit log and plan-limit messages.
+- **New patterns:** throttled send schedules ("Message will start
+  sending … limit of ~200 per minute"), per-language field labels
+  ("Title (Portuguese)"), "Last/First active … hours ago", "in 3 days",
+  "2h ago", numbered action-button fields, and tag key/value labels.
+- **Label colons no longer need their own entries:** "Impressions:"
+  now reuses the "Impressions" translation.
+
+### Changed
+
+- **OneSignal AI stays in English.** The AI panel, AI chat pages, and the
+  AI composer on Home are no longer translated, and neither are
+  promotional cards, whose copy changes too often to keep up with.
+- **Fewer junk rows in the missed-string report:** message previews,
+  template cards, file sizes, durations, timestamps, and pages that
+  Chrome's built-in translator has rewritten are no longer reported.
+
 ## [1.17.0] — 2026-11-20
 
 ### Added
