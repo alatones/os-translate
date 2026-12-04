@@ -13,7 +13,7 @@ A Manifest V3 Chrome/Edge extension that translates the OneSignal admin
 dashboard (`https://dashboard.onesignal.com`) into non-English languages.
 Ships with **Japanese, Spanish, Portuguese (BR), Korean, French, Turkish,
 Simplified Chinese, Traditional Chinese (Hong Kong), Indonesian, and
-Malay** out of the box — each at full coverage of the same ~2,450
+Malay** out of the box — each at full coverage of the same ~2,700
 dashboard strings.
 
 The extension only runs on the OneSignal dashboard — no other sites are
@@ -55,16 +55,16 @@ Language codes follow ISO 639-1.
 | Code | Language       | Coverage                                  |
 | ---- | -------------- | ----------------------------------------- |
 | `en` | English        | Passthrough (no changes)                  |
-| `ja` | Japanese       | 2,544 terms + 163 patterns                 |
-| `es` | Spanish        | 2,544 terms + 163 patterns (LATAM-neutral) |
-| `pt` | Portuguese     | 2,544 terms + 163 patterns (BR — pt-BR)    |
-| `ko` | Korean         | 2,544 terms + 163 patterns                 |
-| `fr` | French         | 2,544 terms + 163 patterns (vous, infinitive buttons) |
-| `tr` | Turkish        | 2,544 terms + 163 patterns (siz, 2nd-person imperative buttons) |
-| `zh-CN` | Simplified Chinese | 2,544 terms + 163 patterns (Mainland, drop pronouns or 您, bare-verb buttons) |
-| `zh-TW` | Traditional Chinese | 2,544 terms + 163 patterns (書面語, HK-leaning lexicon per reviewer — 儲存/設定/搜尋) |
-| `id` | Indonesian | 2,544 terms + 163 patterns (native reviewer feedback applied; Anda formal address, bare-verb buttons, Latin for product features) |
-| `ms` | Malay (Bahasa Melayu) | 2,544 terms + 163 patterns (core terms approved by native reviewer; Anda formal address, Latin for product features, divergent vocabulary from id — `Padam`/`Tetapan`/`Hantar`/`Butang`/`Akaun`) |
+| `ja` | Japanese       | 2,722 terms + 193 patterns                 |
+| `es` | Spanish        | 2,722 terms + 193 patterns (LATAM-neutral) |
+| `pt` | Portuguese     | 2,722 terms + 193 patterns (BR — pt-BR)    |
+| `ko` | Korean         | 2,722 terms + 193 patterns                 |
+| `fr` | French         | 2,722 terms + 193 patterns (vous, infinitive buttons) |
+| `tr` | Turkish        | 2,722 terms + 193 patterns (siz, 2nd-person imperative buttons) |
+| `zh-CN` | Simplified Chinese | 2,722 terms + 193 patterns (Mainland, drop pronouns or 您, bare-verb buttons) |
+| `zh-TW` | Traditional Chinese | 2,722 terms + 193 patterns (書面語, HK-leaning lexicon per reviewer — 儲存/設定/搜尋) |
+| `id` | Indonesian | 2,722 terms + 193 patterns (native reviewer feedback applied; Anda formal address, bare-verb buttons, Latin for product features) |
+| `ms` | Malay (Bahasa Melayu) | 2,722 terms + 193 patterns (core terms approved by native reviewer; Anda formal address, Latin for product features, divergent vocabulary from id — `Padam`/`Tetapan`/`Hantar`/`Butang`/`Akaun`) |
 
 Each language ships with terminology locked to a glossary (see below) and
 register conventions documented in `style/<lang>.md`.
@@ -256,8 +256,10 @@ pattern. Same file, sibling array:
   substring-match and may catch more than you intended. Start with `^…$`.
 - `{1}`, `{2}`, … in each translation refer to the first, second, … capture
   group. `{0}` is the full match.
-- Patterns are tried **after** exact-match and the case-insensitive
-  fallback, in array order. First match wins. Keep more specific
+- Patterns are tried **after** exact-match, the case-insensitive
+  fallback, and the trailing-colon fallback (`Impressions:` reuses the
+  `Impressions` entry, so colon variants don't need their own keys), in
+  array order. First match wins. Keep more specific
   patterns higher up.
 - Missing languages fall through to English for that pattern, same as
   exact-match.
@@ -315,12 +317,30 @@ free.
   `sdk_gphone64_arm64 (15)`).
 - Chart volume labels (`40.0k`, `(45.9k)`) and SMTP bounce responses
   (`5.5.0 Requested action not taken: …`).
-- `External ID: <value>` labels.
+- `External ID: <value>` and `OneSignal ID: <value>` labels.
+- File sizes (`2.63 MB /`), compact durations (`1h 49s`), verbose and
+  `Date.toString()` timestamps, country picker rows (`Japan (JP)`), A/B
+  split labels (`A: 50%`), and stray JS values (`undefined`).
 - 3rd-party widget chrome (`Intercom`, `_hjSafeContext`).
 - Strings the translator already wrote (own-write feedback loop guard).
 
 **Context-aware filters** (separate from `couldBeUI`):
 
+- **Left in English on purpose — OneSignal AI and promo cards:** the AI
+  side panel, full-page chat, conversation history, top-bar AI button,
+  the Home composer/starter prompts/disclaimer footer, the
+  "Open/Close OneSignal AI" tooltips, and every `PromoBanner` card plus
+  the Home MCP callout are skipped entirely — no translation, no ledger.
+  Promo copy changes too often to keep translated. The Home greeting
+  and Recommendations card still translate. Selectors live in
+  `EXCLUDED_SURFACE_SELECTOR` in `content.js`.
+- **Composer previews and template cards:** device previews
+  (`NotificationPresentation__`), review-table values
+  (`DetailTable__Value`), and template picker cards (`ImageCard__`)
+  show the customer's own content; ledger reporting is suppressed.
+- **Chrome's built-in Google Translate:** while it's active on the page
+  (`html.translated-ltr` / `translated-rtl`), nothing is reported — the
+  text is Google's output, not dashboard English.
 - **Charts (SVG):** text inside any `<svg>` subtree is skipped entirely
   — no translation attempt, no ledger reporting. The Highcharts
   legend (`.highcharts-legend`) is the only exception. See "Known

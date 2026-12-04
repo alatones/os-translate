@@ -21,6 +21,7 @@ const FUNCTIONS = [
   "normalizeQuotes",
   "normalizeKey",
   "isCaseFoldable",
+  "lookupKey",
   "translateString",
   "couldBeUI",
   "buildLookup",
@@ -36,7 +37,7 @@ function grabFunction(src, name) {
 function loadEngine(root = ROOT) {
   const src = fs.readFileSync(path.join(root, "content.js"), "utf8");
   const dicts = JSON.parse(fs.readFileSync(path.join(root, "languages.json"), "utf8"));
-  const consts = [...src.matchAll(/  const (MISSED_[A-Z0-9_]+) = (.+);\n/g)]
+  const consts = [...src.matchAll(/  const (MISSED_[A-Z0-9_]+|EXCLUDED_STRINGS) = (.+);\n/g)]
     .map((m) => `const ${m[1]} = ${m[2]};`)
     .join("\n");
   const body = `
