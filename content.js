@@ -177,6 +177,21 @@
   // 'Samsung Galaxy S24 Ultra', 'Google Pixel 7a', and Android emulator
   // builds like 'sdk_gphone64_arm64 (15)'.
   const MISSED_DEVICE_MODEL_RE = /^(?:(?:iPhone|iPad|iPod)(?: (?:[0-9A-Z][0-9a-zA-Z]{0,3}|mini))*|(?:Samsung Galaxy|Google Pixel)(?: [0-9A-Za-z+]{1,8})+|sdk_g?phone\w*(?: \(\d{1,3}\))?)$/;
+  // Device names the two filters above miss: brand-doubled Android
+  // fingerprints ('Xiaomi Xiaomi 15', 'Redmi Redmi Note 13', 'Honor HONOR
+  // X6a', 'LGE LG G8 ThinQ™'), brands glued to the model ('OnePlus8Pro',
+  // 'OnePlus8Pro (11)'), other OEMs ('Infinix SMART Series'), Apple
+  // marketing names ('iPad Pro 11 inch 4th Gen (WiFi)', 'iPad (2017)') and
+  // a bare 'Simulator iPhone'. The brand list leaves out Google, Apple and
+  // Samsung so UI copy like 'Google Android (FCM) configuration' still reports.
+  const MISSED_DEVICE_NAME_RE = /^(?:(?:Xiaomi|Redmi|Honor|HONOR|Infinix|LGE|OnePlus|OPPO|vivo|realme|HUAWEI|Huawei|TECNO|Tecno|itel|Motorola|motorola)(?:\s.+|[0-9A-Z]\w*(?:\s\(\d{1,3}\))?)|(?:iPad|iPhone|iPod)(?: (?:Pro|Air|mini|Plus|Max))*(?: [\d.]+[- ]inch)?(?: \d+(?:st|nd|rd|th) Gen)? \([^)]{1,30}\)|Simulator (?:iPhone|iPad))$/;
+  // Font-picker preview sample text ('abc def ghi jkl mno pqr stu').
+  const MISSED_FONT_SAMPLE_RE = /^abc def ghi jkl\b/;
+  // 1-3 character stubs left by CSS ellipsis truncation ('De…').
+  const MISSED_TRUNCATED_STUB_RE = /^\S{1,3}…$/;
+  // Raw FCM API errors echoed in delivery details
+  // ("Permission Denied: Permission 'cloudmessaging.messages.create'...").
+  const MISSED_FCM_ERROR_RE = /^Permission Denied: Permission '/;
   // SMTP bounce responses shown on email delivery rows:
   // '5.5.0 Requested action not taken: mailbox unavailable (...)'.
   const MISSED_SMTP_RESPONSE_RE = /^[245]\.\d{1,3}\.\d{1,3}\s.*\b(mailbox|action|recipient|rejected|blocked|denied|unavailable|quota)\b/i;
@@ -413,6 +428,10 @@
     if (MISSED_DEVICE_VERSION_RE.test(s)) return false;
     if (MISSED_MOBILE_DEVICE_RE.test(s)) return false;
     if (MISSED_DEVICE_MODEL_RE.test(s)) return false;
+    if (MISSED_DEVICE_NAME_RE.test(s)) return false;
+    if (MISSED_FONT_SAMPLE_RE.test(s)) return false;
+    if (MISSED_TRUNCATED_STUB_RE.test(s)) return false;
+    if (MISSED_FCM_ERROR_RE.test(s)) return false;
     if (MISSED_SMTP_RESPONSE_RE.test(s)) return false;
     if (MISSED_EXTERNAL_ID_RE.test(s)) return false;
     if (MISSED_THIRD_PARTY_RE.test(s)) return false;
