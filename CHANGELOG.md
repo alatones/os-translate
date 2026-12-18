@@ -7,6 +7,30 @@ project follows [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-11
+
+### Added
+
+- **104 new dashboard strings and 5 new patterns, in all 10 languages**,
+  from the mid-December ledger:
+  - The new personal preferences panel: theme, table density, date
+    format, 24-hour time, app landing page and logo destination.
+  - Custom Events detail pages: retention, conversion metrics, recent
+    activity, usage and event actions.
+  - The Google Android (FCM) setup wizard and the sign-up page.
+  - Push delivery stat tooltips, push settings descriptions, the
+    organization menu, personalization tags, A/B test copy and action
+    icon help in the push composer.
+- **New patterns:** "Variant A/B/…", "Each variant will be sent to N% of
+  your target audience.", "Action icon path N", "Before <date>", and
+  delete confirmations ("Are you sure you want to delete "…"?").
+
+### Changed
+
+- **Fewer junk rows in the missed-string report:** more Android and iPad
+  device names, font-picker preview text, truncated "De…" stubs and raw
+  FCM errors are no longer reported.
+
 ## [1.18.0] — 2026-12-04
 
 ### Added
