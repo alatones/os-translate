@@ -979,7 +979,10 @@
       ],
       "zh-TW": "刪除",
       "id": "Hapus",
-      "ms": "Padam"
+      "ms": [
+        "Padam",
+        "memadam"
+      ]
     },
     "Edit": {
       "ja": "編集",
@@ -1227,7 +1230,10 @@
       ],
       "zh-CN": "更新",
       "zh-TW": "更新",
-      "id": "Perbarui",
+      "id": [
+        "Perbarui",
+        "Pembaruan"
+      ],
       "ms": [
         "Kemas kini",
         "mengemas kini"
@@ -1392,7 +1398,10 @@
         "篩選條件"
       ],
       "id": "Filter",
-      "ms": "Filter"
+      "ms": [
+        "Filter",
+        "menapis"
+      ]
     },
     "Filters": {
       "ja": [
@@ -1430,7 +1439,10 @@
         "篩選條件"
       ],
       "id": "Filter",
-      "ms": "Filter"
+      "ms": [
+        "Filter",
+        "menapis"
+      ]
     },
     "Active": {
       "ja": "アクティブ",

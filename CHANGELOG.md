@@ -7,6 +7,31 @@ project follows [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.20.0] — 2026-12-18
+
+### Added
+
+- **80 new dashboard strings and 8 new patterns, in all 10 languages**,
+  from the late-December ledger:
+  - In-app message click actions and triggers, alt text, and the
+    block/HTML editor switch.
+  - The segment update confirmation flow and audience report errors.
+  - The users import menu (CSV, manual, SDK), test subscriptions, and
+    the split-button "More export options" / "More user actions" menus.
+  - Sign-in and 2FA: login code, resend code, recovery codes.
+  - Push options help (Collapse ID, labels, notification channels), the
+    access-denied page, and account deletion copy.
+- **New patterns:** the "Resend code in Ns" countdown, "Button N
+  (disabled)" / "Image N (disabled)", "Card N / Button N", character
+  limits, "Enabled on <date> at <time>", and "in N minutes".
+
+### Changed
+
+- **Fewer junk rows in the missed-string report:** UUIDs truncated early
+  (`0247cf5b-91fa-4b53-8...`) and country picker rows with commas,
+  accents or parentheses (`Korea, Republic of (KR)`, `Côte d'Ivoire (CI)`)
+  are no longer reported.
+
 ## [1.19.0] — 2026-12-11
 
 ### Added

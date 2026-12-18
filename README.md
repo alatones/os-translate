@@ -13,7 +13,7 @@ A Manifest V3 Chrome/Edge extension that translates the OneSignal admin
 dashboard (`https://dashboard.onesignal.com`) into non-English languages.
 Ships with **Japanese, Spanish, Portuguese (BR), Korean, French, Turkish,
 Simplified Chinese, Traditional Chinese (Hong Kong), Indonesian, and
-Malay** out of the box — each at full coverage of the same ~2,800
+Malay** out of the box — each at full coverage of the same ~2,900
 dashboard strings.
 
 The extension only runs on the OneSignal dashboard — no other sites are
@@ -55,16 +55,16 @@ Language codes follow ISO 639-1.
 | Code | Language       | Coverage                                  |
 | ---- | -------------- | ----------------------------------------- |
 | `en` | English        | Passthrough (no changes)                  |
-| `ja` | Japanese       | 2,826 terms + 198 patterns                 |
-| `es` | Spanish        | 2,826 terms + 198 patterns (LATAM-neutral) |
-| `pt` | Portuguese     | 2,826 terms + 198 patterns (BR — pt-BR)    |
-| `ko` | Korean         | 2,826 terms + 198 patterns                 |
-| `fr` | French         | 2,826 terms + 198 patterns (vous, infinitive buttons) |
-| `tr` | Turkish        | 2,826 terms + 198 patterns (siz, 2nd-person imperative buttons) |
-| `zh-CN` | Simplified Chinese | 2,826 terms + 198 patterns (Mainland, drop pronouns or 您, bare-verb buttons) |
-| `zh-TW` | Traditional Chinese | 2,826 terms + 198 patterns (書面語, HK-leaning lexicon per reviewer — 儲存/設定/搜尋) |
-| `id` | Indonesian | 2,826 terms + 198 patterns (native reviewer feedback applied; Anda formal address, bare-verb buttons, Latin for product features) |
-| `ms` | Malay (Bahasa Melayu) | 2,826 terms + 198 patterns (core terms approved by native reviewer; Anda formal address, Latin for product features, divergent vocabulary from id — `Padam`/`Tetapan`/`Hantar`/`Butang`/`Akaun`) |
+| `ja` | Japanese       | 2,906 terms + 206 patterns                 |
+| `es` | Spanish        | 2,906 terms + 206 patterns (LATAM-neutral) |
+| `pt` | Portuguese     | 2,906 terms + 206 patterns (BR — pt-BR)    |
+| `ko` | Korean         | 2,906 terms + 206 patterns                 |
+| `fr` | French         | 2,906 terms + 206 patterns (vous, infinitive buttons) |
+| `tr` | Turkish        | 2,906 terms + 206 patterns (siz, 2nd-person imperative buttons) |
+| `zh-CN` | Simplified Chinese | 2,906 terms + 206 patterns (Mainland, drop pronouns or 您, bare-verb buttons) |
+| `zh-TW` | Traditional Chinese | 2,906 terms + 206 patterns (書面語, HK-leaning lexicon per reviewer — 儲存/設定/搜尋) |
+| `id` | Indonesian | 2,906 terms + 206 patterns (native reviewer feedback applied; Anda formal address, bare-verb buttons, Latin for product features) |
+| `ms` | Malay (Bahasa Melayu) | 2,906 terms + 206 patterns (core terms approved by native reviewer; Anda formal address, Latin for product features, divergent vocabulary from id — `Padam`/`Tetapan`/`Hantar`/`Butang`/`Akaun`) |
 
 Each language ships with terminology locked to a glossary (see below) and
 register conventions documented in `style/<lang>.md`.
@@ -293,7 +293,7 @@ free.
 
 - Anything containing `@`, `http(s)://`, long digit runs, or base64-
   shaped tokens (PII signal).
-- UUIDs (including truncated `f4ce18c4-…` table cells), IPv6 addresses
+- UUIDs (including truncated `f4ce18c4-…` / `0247cf5b-91fa-4b53-8…` cells), IPv6 addresses
   (any group width), ISO/slash timestamps, timezone identifiers, bare
   2-letter country codes.
 - Snake_case / kebab-case attribute names (`user_id`, `tag-name`).
@@ -322,7 +322,7 @@ free.
   (`5.5.0 Requested action not taken: …`).
 - `External ID: <value>` and `OneSignal ID: <value>` labels.
 - File sizes (`2.63 MB /`), compact durations (`1h 49s`), verbose and
-  `Date.toString()` timestamps, country picker rows (`Japan (JP)`), A/B
+  `Date.toString()` timestamps, country picker rows (`Japan (JP)`, `Korea, Republic of (KR)`), A/B
   split labels (`A: 50%`), and stray JS values (`undefined`).
 - 3rd-party widget chrome (`Intercom`, `_hjSafeContext`).
 - Strings the translator already wrote (own-write feedback loop guard).
